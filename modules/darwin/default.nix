@@ -54,7 +54,22 @@
     # can move under us on rebuild — acceptable for our small cask list.
     onActivation.upgrade = true;
     brews = [];
-    casks = ["1password-cli" "cmux" "karabiner-elements"];
-    taps = ["manaflow-ai/cmux"];
+    casks = [
+      "1password-cli"
+      "cmux"
+      "karabiner-elements"
+      # Raycast and AeroSpace live here (rather than in home-manager's
+      # myPackages) because GUI .app bundles installed via nix on macOS
+      # don't get picked up by Launch Services, Spotlight, login items,
+      # or hotkey daemons. Installing via brew lands them in
+      # /Applications/ where macOS expects them. The *decision* to
+      # install them is still managed declaratively from this flake.
+      "raycast"
+      "nikitabobko/tap/aerospace"
+    ];
+    taps = [
+      "manaflow-ai/cmux"
+      "nikitabobko/tap"
+    ];
   };
 }

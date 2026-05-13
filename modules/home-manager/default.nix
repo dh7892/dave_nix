@@ -184,7 +184,11 @@
 
       myPackages = [ pi-fanout ] ++ (with pkgs; [
         # General tools
-        aerospace
+        # NOTE: aerospace and raycast used to live here, but on macOS
+        # nix-managed .app bundles don't get registered with Launch
+        # Services, so Spotlight / cmd-space / login items don't work.
+        # They're now installed declaratively as Homebrew casks in
+        # modules/darwin/default.nix.
         bacon
         zellij
         curl
@@ -193,6 +197,7 @@
         fd
         gimp
         git
+        gh
         glow
         gum
         httpie
@@ -203,7 +208,7 @@
         libiconv
         lldb_18
         nushell
-        raycast
+        # raycast — see note above; now a homebrew cask.
         ripgrep
         ast-grep
         rmc
