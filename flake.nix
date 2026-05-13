@@ -98,6 +98,11 @@
         ./modules/darwin
         home-manager.darwinModules.home-manager
         {
+          # Don't let nix-darwin manage the nix daemon — we use the
+          # Determinate Systems / official installer, which owns
+          # /etc/nix/nix.conf and the daemon launchd plist. Letting both
+          # fight over those files breaks `darwin-rebuild switch`.
+          nix.enable = false;
           home-manager = {
             backupFileExtension = "backup";
             useGlobalPkgs = true;

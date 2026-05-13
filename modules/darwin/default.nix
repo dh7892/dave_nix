@@ -42,7 +42,10 @@
   };
   homebrew = {
     enable = true;
-    caskArgs.no_quarantine = true;
+    # `caskArgs` was removed from nix-darwin's homebrew module; the
+    # equivalent now lives in the user's HOMEBREW_CASK_OPTS or is
+    # simply unnecessary on modern macOS.
+    # caskArgs.no_quarantine = true;
     global.brewfile = true;
     # Keep brew-managed casks/brews up to date on every `danix-switch`.
     # Without this, nix-darwin only ensures they're installed, never upgraded,
