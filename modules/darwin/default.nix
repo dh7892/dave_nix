@@ -55,6 +55,10 @@
     onActivation.upgrade = true;
     brews = [];
     casks = [
+      # 1Password desktop app — needed so the `op` CLI can use
+      # biometric unlock (Touch ID) for `op run`, rather than
+      # prompting for an account password on every invocation.
+      "1password"
       "1password-cli"
       "cmux"
       "karabiner-elements"
