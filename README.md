@@ -73,6 +73,45 @@ If you clone somewhere else, update `repoPath` in
 `~/.config/dave_nix/private.nix` to match — the `danix-*` helpers
 all read it from there.
 
+**GitHub SSH key**: Auth to GitHub is intentionally *not* managed by
+Nix — secrets don't belong in the world-readable Nix store, and each
+machine should have its own key registered as a distinct device on
+GitHub. Home-manager only configures the SSH *client* (keychain
+integration + identity file path for `github.com`); the key itself is
+generated manually, once per machine:
+
+```bash
+# Generate an ed25519 key for this machine
+ssh-keygen -t ed25519 -C "dave@$(scutil --get LocalHostName)" \
+  -f ~/.ssh/id_ed25519_github
+
+# Add it to ssh-agent and store the passphrase in the macOS keychain
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519_github
+
+# Copy the *public* key to the clipboard
+pbcopy < ~/.ssh/id_ed25519_github.pub
+```
+
+Paste into github.com → Settings → SSH and GPG keys → New SSH key,
+naming the entry after the machine. Verify with:
+
+```bash
+ssh -T git@github.com   # should greet you by username
+```
+
+The path `~/.ssh/id_ed25519_github` matches the `IdentityFile` declared
+for `github.com` in `programs.ssh.matchBlocks` in
+`modules/home-manager/default.nix` — if you change one, change the other.
+
+**`gh` CLI login** (for PRs, issues, `gh repo create`, ...): separate
+from the SSH setup above. Run once:
+
+```bash
+gh auth login   # pick GitHub.com → SSH → follow prompts
+```
+
+The OAuth token is stored in the macOS keychain.
+
 **1Password secrets**: Install the 1Password desktop app, enable CLI
 integration (Settings > Developer > "Integrate with CLI"), and sign in.
 That's it — tools that need API keys (`pi`, `opencode`, ...) are wrapped
