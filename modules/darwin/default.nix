@@ -70,6 +70,20 @@
       # install them is still managed declaratively from this flake.
       "raycast"
       "nikitabobko/tap/aerospace"
+      # Arc browser — GUI app, must be installed via brew so macOS
+      # Launch Services / Spotlight pick it up.
+      "arc"
+      # Obsidian — markdown knowledge base / vault. GUI app, so
+      # installed via brew (same reasoning as the other casks above).
+      # The vault location is exposed as $OBSIDIAN_VAULT in
+      # home-manager so agents can find it without hard-coding.
+      "obsidian"
+      # Contexts — Cmd-Tab replacement / window switcher.
+      # Paid app; install is declarative, but the licence has to be
+      # entered by hand once after first launch (Contexts → Preferences
+      # → Licence). Licence key lives in the original purchase email
+      # (also stashed in 1Password).
+      "contexts"
     ];
     taps = [
       "manaflow-ai/cmux"
