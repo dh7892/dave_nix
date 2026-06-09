@@ -189,6 +189,7 @@
         # Services, so Spotlight / cmd-space / login items don't work.
         # They're now installed declaratively as Homebrew casks in
         # modules/darwin/default.nix.
+        awscli2
         bacon
         zellij
         curl

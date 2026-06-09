@@ -112,6 +112,21 @@ gh auth login   # pick GitHub.com → SSH → follow prompts
 
 The OAuth token is stored in the macOS keychain.
 
+**AWS CLI** (only if you use AWS on this machine): `awscli2` is
+installed by home-manager, but credentials are per-machine and not
+managed by Nix. For an IAM Identity Center (SSO) setup — typical for
+work accounts — run once:
+
+```bash
+aws configure sso              # writes ~/.aws/config
+aws sso login                  # re-run whenever the session expires
+aws sts get-caller-identity    # sanity check
+```
+
+For a personal account with static IAM keys, use `aws configure`
+instead and paste the access key / secret. Either way, nothing about
+this lives in the repo.
+
 **1Password secrets**: Install the 1Password desktop app, enable CLI
 integration (Settings > Developer > "Integrate with CLI"), and sign in.
 That's it — tools that need API keys (`pi`, `opencode`, ...) are wrapped
