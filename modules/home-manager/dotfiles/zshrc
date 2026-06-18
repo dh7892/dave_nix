@@ -108,16 +108,10 @@ danix-update() {
 # Worker for `danix-update` (kept under its old name to keep the diff small).
 # Kept as a function so it's available in non-interactive subshells too
 # (e.g. when zellij spawns a pane via `zsh -ic ...`).
-#
-# We invoke `op run` explicitly here rather than relying on the `pi` alias,
-# because zsh expands aliases lazily inside functions and that expansion is
-# unreliable across interactive/non-interactive subshell boundaries. The
-# `op-account` file is written by home-manager from `private.opAccount`.
 _nixupdate_wrapped_run() {
-  local op_account repo_path
-  op_account="$(cat ~/.config/dave_nix/op-account 2>/dev/null)"
+  local repo_path
   repo_path="$(cat ~/.config/dave_nix/repo-path 2>/dev/null)"
-  cd "$repo_path" && op run --account="$op_account" --env-file ~/.secrets.template --no-masking -- \
+  cd "$repo_path" && \
     pi --thinking medium "$(cat ~/.config/dave_nix/nix-update-wrapped-prompt.md)"
 }
 
@@ -126,8 +120,8 @@ _nixupdate_wrapped_run() {
 #
 # Each helper does its pre-flight checks (repo-path present, working tree
 # clean where applicable) and prompts the user for a request *in the
-# current shell*, then exec's `op run -- pi ...` directly — either inline
-# or, when inside zellij, in a fresh floating pane.
+# current shell*, then launches pi directly — either inline or, when
+# inside zellij, in a fresh floating pane.
 #
 # We deliberately do NOT wrap the launch in `zsh -ic "_danix_<name>_run"`
 # inside the floating pane. An interactive zsh in the new pane races Pi's
@@ -136,29 +130,25 @@ _nixupdate_wrapped_run() {
 # `read`-prompt has consumed bytes, that reply gets eaten and Pi falls
 # back to a mode where Shift+Enter is indistinguishable from Enter — i.e.
 # Shift+Enter submits the prompt instead of inserting a newline. Running
-# `op run -- pi` as the floating pane's command directly avoids the race
-# (TASK-0150).
+# pi as the floating pane's command directly avoids the race (TASK-0150).
 # ---------------------------------------------------------------------------
 
 # Internal: actually launch Pi. Args:
 #   $1 = pane name (e.g. danix-add) — only used when ZELLIJ is set
 #   $2 = repo path  (cwd for the Pi session)
-#   $3 = op account (for `op run --account=`)
-#   $4 = absolute path to the system-prompt MD file
-#   $5 = optional initial user message; empty string means "drop into TUI"
+#   $3 = absolute path to the system-prompt MD file
+#   $4 = optional initial user message; empty string means "drop into TUI"
 _danix_launch_pi() {
-  local name="$1" repo_path="$2" op_account="$3" prompt="$4" request="$5"
+  local name="$1" repo_path="$2" prompt="$3" request="$4"
   if [ -n "$ZELLIJ" ]; then
     zellij run --floating --name "$name" --cwd "$repo_path" -- \
-      op run --account="$op_account" --env-file ~/.secrets.template --no-masking -- \
       pi --thinking medium \
          --append-system-prompt "$prompt" \
          ${request:+"$request"}
   else
-    op run --account="$op_account" --env-file ~/.secrets.template --no-masking -- \
-      pi --thinking medium \
-         --append-system-prompt "$prompt" \
-         ${request:+"$request"}
+    pi --thinking medium \
+       --append-system-prompt "$prompt" \
+       ${request:+"$request"}
   fi
 }
 
@@ -181,8 +171,7 @@ _danix_require_clean_tree() {
 #   danix-add                          # prompts for a request, then runs Pi
 #   danix-add "install ripgrep-all"    # uses arg as Pi's first message
 danix-add() {
-  local op_account repo_path request
-  op_account="$(cat ~/.config/dave_nix/op-account 2>/dev/null)"
+  local repo_path request
   repo_path="$(cat ~/.config/dave_nix/repo-path 2>/dev/null)"
   if [ -z "$repo_path" ]; then
     echo "danix-add: ~/.config/dave_nix/repo-path is missing — run danix-switch once first." >&2
@@ -200,7 +189,7 @@ danix-add() {
     printf "> "
     IFS= read -r request || request=""
   fi
-  _danix_launch_pi danix-add "$repo_path" "$op_account" \
+  _danix_launch_pi danix-add "$repo_path" \
     ~/.config/dave_nix/danix-add-prompt.md "$request"
 }
 
@@ -208,8 +197,7 @@ danix-add() {
 # flake (what's installed, what keybindings exist, etc.). No clean-tree
 # check; the agent doesn't edit anything.
 danix-ask() {
-  local op_account repo_path question
-  op_account="$(cat ~/.config/dave_nix/op-account 2>/dev/null)"
+  local repo_path question
   repo_path="$(cat ~/.config/dave_nix/repo-path 2>/dev/null)"
   if [ -z "$repo_path" ]; then
     echo "danix-ask: ~/.config/dave_nix/repo-path is missing — run danix-switch once first." >&2
@@ -223,15 +211,14 @@ danix-ask() {
     printf "> "
     IFS= read -r question || question=""
   fi
-  _danix_launch_pi danix-ask "$repo_path" "$op_account" \
+  _danix_launch_pi danix-ask "$repo_path" \
     ~/.config/dave_nix/danix-ask-prompt.md "$question"
 }
 
 # danix-vim — agentically make a focused change to the neovim (davim)
 # config under ./davim/. Same shape as danix-add but scoped to davim.
 danix-vim() {
-  local op_account repo_path request
-  op_account="$(cat ~/.config/dave_nix/op-account 2>/dev/null)"
+  local repo_path request
   repo_path="$(cat ~/.config/dave_nix/repo-path 2>/dev/null)"
   if [ -z "$repo_path" ]; then
     echo "danix-vim: ~/.config/dave_nix/repo-path is missing — run danix-switch once first." >&2
@@ -246,7 +233,7 @@ danix-vim() {
     printf "> "
     IFS= read -r request || request=""
   fi
-  _danix_launch_pi danix-vim "$repo_path" "$op_account" \
+  _danix_launch_pi danix-vim "$repo_path" \
     ~/.config/dave_nix/danix-vim-prompt.md "$request"
 }
 
@@ -254,8 +241,7 @@ danix-vim() {
 # or general piSettings in modules/home-manager/pi.nix). Refuses to start
 # on a dirty tree.
 danix-pi() {
-  local op_account repo_path request
-  op_account="$(cat ~/.config/dave_nix/op-account 2>/dev/null)"
+  local repo_path request
   repo_path="$(cat ~/.config/dave_nix/repo-path 2>/dev/null)"
   if [ -z "$repo_path" ]; then
     echo "danix-pi: ~/.config/dave_nix/repo-path is missing — run danix-switch once first." >&2
@@ -270,7 +256,7 @@ danix-pi() {
     printf "> "
     IFS= read -r request || request=""
   fi
-  _danix_launch_pi danix-pi "$repo_path" "$op_account" \
+  _danix_launch_pi danix-pi "$repo_path" \
     ~/.config/dave_nix/danix-pi-prompt.md "$request"
 }
 

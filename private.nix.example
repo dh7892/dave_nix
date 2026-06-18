@@ -25,8 +25,8 @@
   email    = "you@example.com";
 
   # 1Password account shorthand (e.g. "my.1password.com" or
-  # "my.1password.eu"). Used by `op run` wrappers around tools that need
-  # API keys (pi, opencode, ...). Not strictly secret, but per-machine.
+  # "my.1password.eu"). Previously used by `op run` wrappers. Currently
+  # unused but kept for potential future use. Set to "" if not applicable.
   opAccount = "my.1password.com";
 
   # Absolute path to your local clone of this repo. Used by the

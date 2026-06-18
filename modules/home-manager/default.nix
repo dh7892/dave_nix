@@ -282,10 +282,6 @@
     file.".config/dave_nix/danix-ask-prompt.md".source = ./dotfiles/danix-ask-prompt.md;
     file.".config/dave_nix/danix-vim-prompt.md".source = ./dotfiles/danix-vim-prompt.md;
     file.".config/dave_nix/danix-pi-prompt.md".source = ./dotfiles/danix-pi-prompt.md;
-    # Plain-text 1Password account shorthand, written from `private.opAccount`,
-    # so non-interactive shells (e.g. the `_nixupdate_wrapped_run` worker) can
-    # read it without going through zsh aliases.
-    file.".config/dave_nix/op-account".text = private.opAccount + "\n";
     # Absolute path to this repo's local clone. Read by shell helpers
     # (e.g. `_nixupdate_wrapped_run` in zshrc) that need to cd into
     # the repo without hardcoding the path.
@@ -367,17 +363,12 @@
         nixup = "echo '(deprecated: use danix-up)' >&2; danix-up";
         nixupdate-wrapped = "echo '(deprecated: use danix-update)' >&2; danix-update";
         vi = "nvim";
-        # API-key-bearing tools are wrapped with `op run` so the key is pulled
-        # fresh from 1Password each invocation; nothing sensitive lands on disk.
-        # Requires the 1Password desktop app installed and CLI integration enabled.
-        opencode = "op run --account=${private.opAccount} --env-file ~/.secrets.template --no-masking -- opencode";
-        pi = "op run --account=${private.opAccount} --env-file ~/.secrets.template --no-masking -- pi";
-        # Wrap pi-fanout with the same 1Password env injection so the resolved
-        # API keys land in pi-fanout's env once, then get propagated to each
-        # spawned worker via a per-fanout env-dump tempfile (see
-        # dotfiles/pi-fanout.sh). Without this wrap each worker would re-run
-        # `op run` independently and trigger its own biometric prompt.
-        pi-fanout = "op run --account=${private.opAccount} --env-file ~/.secrets.template --no-masking -- pi-fanout";
+        # Pi and related tools expect API keys in the environment.
+        # On this machine credentials are managed manually (env vars set
+        # outside of 1Password). No `op run` wrapper needed.
+        opencode = "opencode";
+        pi = "pi";
+        pi-fanout = "pi-fanout";
       };
       defaultKeymap = "viins";
       initContent = ''
