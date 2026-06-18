@@ -3,6 +3,11 @@
     enable = true;
     servers = {
       nixd.enable = true;
+      pyrefly = {
+        enable = true;
+        package = null;
+        cmd = ["pyrefly" "lsp"];
+      };
       pyright = {
   enable = true;
   settings = {
@@ -11,11 +16,16 @@
         autoSearchPaths = true;
         useLibraryCodeForTypes = true;
         diagnosticMode = "workspace";
+        typeCheckingMode = "off";
           };
         };
       };
     };
-      ruff.enable = true;
+      ruff = {
+        enable = true;
+        package = null;
+        cmd = ["ruff" "server"];
+      };
       rust_analyzer.enable = false;
       rust_analyzer.installCargo = true;
       rust_analyzer.installRustc = true;

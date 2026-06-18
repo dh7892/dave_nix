@@ -25,6 +25,29 @@ in
     };
     extraPlugins = [ pounce venv-select ];
     extraConfigLua = ''
+    -- Dynamically set pyright pythonPath to project venv on attach
+    vim.api.nvim_create_autocmd('LspAttach', {
+      callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client and client.name == 'pyright' then
+          local root = client.config.root_dir
+          if root then
+            local python_path = root .. '/.venv/bin/python'
+            if vim.fn.executable(python_path) == 1 then
+              client.config.settings.python = client.config.settings.python or {}
+              client.config.settings.python.pythonPath = python_path
+              client.notify('workspace/didChangeConfiguration', {
+                settings = client.config.settings
+              })
+            end
+          end
+        end
+      end,
+    })
+
+    -- Show diagnostic source (e.g. Pyrefly, Ruff) in virtual text
+    vim.diagnostic.config({virtual_text = {source = true}})
+
     -- Setup Venv Selector
     require('venv-selector').setup {name = ".venv"}
     vim.keymap.set('n', '<Leader>vs', '<cmd>VenvSelect<CR>')
@@ -126,9 +149,8 @@ vim.keymap.set('n', '<Leader>b', function() require('dap').toggle_breakpoint() e
       };
     }
     {
-      action = "function() require('telescope.builtin').find_files({ hidden = true, no_ignore = true }) end";
+      action.__raw = "function() require('telescope.builtin').find_files({ hidden = true, no_ignore = true }) end";
       key = "<leader>E";
-      lua = true;
       options = {
         silent = true;
         desc = "Telescope find all files (including hidden/ignored)";
@@ -178,32 +200,27 @@ vim.keymap.set('n', '<Leader>b', function() require('dap').toggle_breakpoint() e
     {
         mode = "n";
         key = "<F5>";
-        action = "require('dap').continue";
-        lua = true;
+        action.__raw = "require('dap').continue";
       }
       {
         mode = "n";
         key = "<F10>";
-        action = "require('dap').step_over";
-        lua = true;
+        action.__raw = "require('dap').step_over";
       }
       {
         mode = "n";
         key = "<F11>";
-        action = "require('dap').step_into";
-        lua = true;
+        action.__raw = "require('dap').step_into";
       }
       {
         mode = "n";
         key = "<F12>";
-        action = "require('dap').step_out";
-        lua = true;
+        action.__raw = "require('dap').step_out";
       }
       {
         mode = "n";
         key = "<Leader>b";
-        action = "require('dap').toggle_breakpoint";
-        lua = true;
+        action.__raw = "require('dap').toggle_breakpoint";
         options = {
           desc = "Toggle breakpoint";
         };
@@ -212,8 +229,7 @@ vim.keymap.set('n', '<Leader>b', function() require('dap').toggle_breakpoint() e
       {
         mode = "n";
         key = "<Leader>u";
-        action = "require('dapui').toggle";
-        lua = true;
+        action.__raw = "require('dapui').toggle";
         options = {
           desc = "Toggle DAP UI";
         };
@@ -229,7 +245,7 @@ vim.keymap.set('n', '<Leader>b', function() require('dap').toggle_breakpoint() e
     toggleterm.enable = true;
     commentary.enable = true;
     lspsaga.enable = true;
-    lspsaga.lightbulb.enable = false;
+    lspsaga.settings.lightbulb.enable = false;
     # Possible plugins to try:
     #surround = extra motions for surrounding text
     #spider = moving by words works differently (e.g. sub-words)
@@ -238,8 +254,8 @@ vim.keymap.set('n', '<Leader>b', function() require('dap').toggle_breakpoint() e
     # noice
     nvim-tree = {
       enable = true;
-      updateFocusedFile.enable = true;
-      updateFocusedFile.updateRoot = true;
+      settings.update_focused_file.enable = true;
+      settings.update_focused_file.update_root = true;
     };
     notify.enable = true;
     nix.enable = true;

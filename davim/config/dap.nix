@@ -1,16 +1,13 @@
 {
   plugins.dap = {
     enable = true;
-      extensions.dap-python.enable = true;
-      extensions.dap-ui.enable = true;
-      extensions.dap-virtual-text.enable = true;
       signs = {
           dapBreakpoint = {
-            text = "🔴";  # or "🔴" or "⬤" or "⭘"
+            text = "🔴";
             texthl = "DapBreakpoint";
           };
           dapBreakpointCondition = {
-            text = "🔶";  # or "🔶" or "♦"
+            text = "🔶";
             texthl = "DapBreakpointCondition";
           };
           dapLogPoint = {
@@ -18,9 +15,12 @@
             texthl = "DapLogPoint";
           };
           dapStopped = {
-            text = "▶";  # or "→" or "⯈"
+            text = "▶";
             texthl = "DapStopped";
           };
         };
   };
+  plugins.dap-python.enable = true;
+  plugins.dap-ui.enable = true;
+  plugins.dap-virtual-text.enable = true;
 }

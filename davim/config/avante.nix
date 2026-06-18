@@ -2,11 +2,16 @@
   plugins.avante = {
     enable = true;
     settings = {
-      claude = {
-        endpoint = "https://api.anthropic.com";
-        max_tokens = 4096;
-        model = "claude-3-5-sonnet-20240620";
-        temperature = 0;
+      provider = "claude";
+      providers = {
+        claude = {
+          endpoint = "https://api.anthropic.com";
+          model = "claude-sonnet-4-20250514";
+          extra_request_body = {
+            temperature = 0;
+            max_tokens = 4096;
+          };
+        };
       };
       diff = {
         autojump = true;
@@ -32,7 +37,6 @@
           theirs = "ct";
         };
       };
-      provider = "claude";
       windows = {
         sidebar_header = {
           align = "center";
@@ -42,10 +46,5 @@
         wrap = true;
       };
     };
-
-
-
-
-
   };
 }
