@@ -36,6 +36,7 @@ TMUX MODE  (Ctrl-b then …)
 
   Modes
     r         enter resize mode
+    [         enter scroll/copy mode
     ?         show this cheatsheet
 
   Session
@@ -45,6 +46,21 @@ TMUX MODE  (Ctrl-b then …)
   Exit tmux mode
     Esc       back to normal
     Ctrl-b    back to normal
+
+SCROLL/COPY MODE  (Ctrl-b [, then …)
+  j / k       scroll down / up (line)
+  h / l       page up / page down
+  Ctrl-d/u    half-page down / up
+  g / G       top / bottom of scrollback
+  /           enter search mode
+  v           open scrollback in $EDITOR (nvim) — select & yank there
+  Esc         back to normal
+  Ctrl-b      back to tmux mode
+
+  Search (after / then type query + Enter)
+    n / N     next / previous match
+    j / k     scroll down / up
+    Esc       back to scroll mode
 
 RESIZE MODE  (Ctrl-b r, then …)
   h j k l     grow pane toward  left / down / up / right
