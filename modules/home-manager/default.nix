@@ -154,6 +154,42 @@
         pythonRelaxDeps = [ "rmscene" ];
       };
 
+      # update-source: github-release shortcut-cli/shortcut-cli (npm: @shortcut-cli/shortcut-cli)
+      shortcut-cli-pkg = pkgs.buildNpmPackage rec {
+        pname = "shortcut-cli";
+        version = "5.0.0";
+
+        src = pkgs.fetchurl {
+          url = "https://registry.npmjs.org/@shortcut-cli/shortcut-cli/-/shortcut-cli-${version}.tgz";
+          hash = "sha256-acPOX3dwC00pXu1QzTNx8jvAcFVoRXnZWIS6zybNvak=";
+        };
+
+        sourceRoot = ".";
+
+        unpackPhase = ''
+          mkdir -p source
+          tar -xzf $src --strip-components=1 -C source
+          cp -r source/. .
+        '';
+
+        # Generated via: prefetch-npm-deps package-lock.json
+        # We supply our own package-lock.json wrapping the published tarball.
+        npmDepsHash = "sha256-huOt+d9YVtcbCk/m1fwFtO1KbBvZcTEZIRpvrkT/JaM=";
+
+        postPatch = ''
+          cp ${./dotfiles/shortcut-cli-package-lock.json} package-lock.json
+        '';
+
+        dontNpmBuild = true;
+
+        meta = with lib; {
+          description = "Community CLI for Shortcut (formerly Clubhouse) project management";
+          homepage = "https://github.com/shortcut-cli/shortcut-cli";
+          license = licenses.mit;
+          platforms = platforms.all;
+        };
+      };
+
       # ============================================================
       # WRAPPED PACKAGES — END
       # ============================================================
@@ -242,7 +278,7 @@
   ];
   home = {
     stateVersion = "25.05";
-      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg];
+      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg shortcut-cli-pkg];
     sessionVariables = {
       PAGER = "less";
       EDITOR = "nvim";
