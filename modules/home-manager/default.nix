@@ -438,6 +438,7 @@
         opencode = "opencode";
         pi = "pi";
         pi-fanout = "pi-fanout";
+        caps-off = "hidutil property --matching keyboard --set '{\"HIDCapsLockState\":0}'";
       };
       defaultKeymap = "viins";
       initContent = ''
