@@ -14,12 +14,18 @@ in
         NonText = {
           fg = "#5C5C5C"; bg = "NONE"; italic = true;
         };
+        LineNr = {
+          fg = "#8A8A8A";
+        };
+        CursorLineNr = {
+          fg = "#E6B450";
+        };
       };
     };
     globals.mapleader = ",";
     opts = {
       number = true;
-      relativenumber = true;
+      relativenumber = false;
       scrolloff = 5;
       sidescrolloff = 5;
     };
