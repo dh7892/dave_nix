@@ -390,6 +390,10 @@
       aliases = {
         hist = ''!git --no-pager log --pretty=format:"%h %ad | %s%d [%an]" --graph --date=short'';
         co = "checkout";
+        # Difftastic aliases
+        dl = "-c diff.external=difft log -p --ext-diff";
+        ds = "-c diff.external=difft show --ext-diff";
+        dft = "-c diff.external=difft diff";
       };
       extraConfig = {
         push.autoSetupRemote = true;
