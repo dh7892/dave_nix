@@ -190,6 +190,35 @@
         };
       };
 
+      # update-source: github-release modem-dev/hunk (asset: hunkdiff-darwin-arm64.tar.gz)
+      hunk-pkg = pkgs.stdenv.mkDerivation rec {
+        pname = "hunk";
+        version = "0.16.0";
+
+        src = pkgs.fetchurl {
+          url = "https://github.com/modem-dev/hunk/releases/download/v${version}/hunkdiff-darwin-arm64.tar.gz";
+          sha256 = "15myj82fyibhbd4pfr5khk1i0y3ms8pcp54xx8fwsr6zrf5ynhqi";
+        };
+
+        unpackPhase = ''
+          tar -xzf $src
+        '';
+
+        installPhase = ''
+          mkdir -p $out/bin $out/share/hunk
+          cp hunkdiff-darwin-arm64/hunk $out/bin/hunk
+          chmod +x $out/bin/hunk
+          cp -r hunkdiff-darwin-arm64/skills $out/share/hunk/
+          cp hunkdiff-darwin-arm64/metadata.json $out/share/hunk/
+        '';
+
+        meta = with lib; {
+          description = "Review-first terminal diff viewer for agentic coders";
+          homepage = "https://github.com/modem-dev/hunk";
+          platforms = platforms.darwin;
+        };
+      };
+
       # ============================================================
       # WRAPPED PACKAGES — END
       # ============================================================
@@ -278,7 +307,7 @@
   ];
   home = {
     stateVersion = "25.05";
-      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg shortcut-cli-pkg];
+      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg shortcut-cli-pkg hunk-pkg];
     sessionVariables = {
       PAGER = "less";
       EDITOR = "nvim";
