@@ -30,11 +30,11 @@
       # update-source: github-release anomalyco/opencode (asset: opencode-darwin-arm64.zip)
       opencode-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "opencode";
-        version = "1.17.8";
+        version = "1.17.13";
 
         src = pkgs.fetchurl {
           url = "https://github.com/anomalyco/opencode/releases/download/v${version}/opencode-darwin-arm64.zip";
-          sha256 = "1msqi3wgwyn5hzqnmwm9x1x0qk2abdkbcql45wznl67fyj5b0wjd";
+          sha256 = "08vy6shx88mnf03zljacbhnr2ibm50g5vi16mdsxcixk4qz6s0fx";
         };
 
         nativeBuildInputs = [ pkgs.unzip ];
@@ -59,11 +59,11 @@
       # update-source: github-release earendil-works/pi (asset: pi-darwin-arm64.tar.gz)
       pi-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "pi-coding-agent";
-        version = "0.79.6";
+        version = "0.80.3";
 
         src = pkgs.fetchurl {
           url = "https://github.com/earendil-works/pi/releases/download/v${version}/pi-darwin-arm64.tar.gz";
-          sha256 = "sha256-7A179chVN2+5BHMucCsa07T6VCW/b+ZuD9kNHML1dZU=";
+          sha256 = "sha256-ByeJ9fVXEZi9LYVvGsS7yYDuzOHQLn0Kz4luI4fj7o8=";
         };
 
         unpackPhase = ''
@@ -92,11 +92,11 @@
       # as a one-shot CLI bridge to MCP servers — keeps Pi's system prompt small.
       mcporter-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "mcporter";
-        version = "0.12.0";
+        version = "0.12.3";
 
         src = pkgs.fetchurl {
           url = "https://github.com/steipete/mcporter/releases/download/v${version}/mcporter-macos-arm64-v${version}.tar.gz";
-          sha256 = "07s4qhlpn9ahp3w6y4ljm837wrqlc6b7847zwa90p29a88s0mn3b";
+          sha256 = "0y2b32hq1mv54khv4qvf62242kwgcyc2bk8bf05fybky7gg6p2dv";
         };
 
         dontUnpack = true;
