@@ -9,7 +9,7 @@ function yy() {
 	rm -f -- "$tmp"
 }
 
-# Auto-attach to Zellij ONLY inside kitty (our daily-driver terminal).
+# Auto-attach to a terminal multiplexer ONLY inside kitty.
 #
 # Deliberately opt-in rather than opt-out: Terminal.app, iTerm, etc. stay
 # as a vanilla zsh so we always have a rescue shell when zellij or its
@@ -19,6 +19,7 @@ function yy() {
 #   `-o interactive`  -- this is an interactive shell
 #   `-t 1`            -- stdout is a real tty
 #   $KITTY_WINDOW_ID  -- we're actually inside a kitty window
+#   none of the multiplexer env vars set (prevents nesting)
 # The interactive/tty pair is load-bearing: at boot some launchd-spawned
 # process sources this zshrc in a non-tty context (TERM unset). Without
 # those guards a poisoned tty-less `default` zellij session was created
@@ -26,8 +27,26 @@ function yy() {
 # saw gibberish input.
 if [[ -o interactive ]] && [[ -t 1 ]] && \
    [[ -n "$KITTY_WINDOW_ID" ]] && \
-   [[ -z "$TMUX" && -z "$ZELLIJ" && -z "$VSCODE_PID" && -z "$CMUX_WORKSPACE_ID" ]]; then
-  zellij attach default || zellij -s default
+   [[ -z "$TMUX" && -z "$ZELLIJ" && -z "$VSCODE_PID" && -z "$CMUX_WORKSPACE_ID" && -z "$HERDR" && -z "$HERDR_SESSION" ]]; then
+  # Prompt to choose a multiplexer. Default to zellij if no input within 5s.
+  printf '\e[1;36mMultiplexer:\e[0m [z]ellij  [h]erdr  [p]lain shell (default: z, 5s timeout): '
+  read -r -t 5 -k 1 _mux_choice 2>/dev/null
+  echo  # newline after single-char read
+  case "${_mux_choice:-z}" in
+    z|Z)
+      zellij attach default || zellij -s default
+      ;;
+    h|H)
+      # HERDR env var prevents nested startup (herdr sets it internally,
+      # but we also set it here as a belt-and-suspenders guard).
+      export HERDR=1
+      herdr
+      ;;
+    p|P|*)
+      # plain shell — do nothing
+      ;;
+  esac
+  unset _mux_choice
 fi
 
 # Source local settings if present (personal aliases, env vars, etc.).
