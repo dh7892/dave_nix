@@ -477,6 +477,12 @@
     };
     starship.enable = true;
     starship.enableZshIntegration = true;
+    starship.settings = {
+      nix_shell = {
+        format = "[$name]($style) ";
+        style = "bold blue";
+      };
+    };
 
     kitty = {
       enable = true;
