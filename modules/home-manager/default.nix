@@ -30,11 +30,11 @@
       # update-source: github-release anomalyco/opencode (asset: opencode-darwin-arm64.zip)
       opencode-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "opencode";
-        version = "1.17.13";
+        version = "1.17.20";
 
         src = pkgs.fetchurl {
           url = "https://github.com/anomalyco/opencode/releases/download/v${version}/opencode-darwin-arm64.zip";
-          sha256 = "08vy6shx88mnf03zljacbhnr2ibm50g5vi16mdsxcixk4qz6s0fx";
+          sha256 = "12r1q16q142h28rr49vxcjvxirni03nnyibi3k3f04m3nx5i2hnw";
         };
 
         nativeBuildInputs = [ pkgs.unzip ];
@@ -59,11 +59,11 @@
       # update-source: github-release earendil-works/pi (asset: pi-darwin-arm64.tar.gz)
       pi-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "pi-coding-agent";
-        version = "0.80.3";
+        version = "0.80.6";
 
         src = pkgs.fetchurl {
           url = "https://github.com/earendil-works/pi/releases/download/v${version}/pi-darwin-arm64.tar.gz";
-          sha256 = "sha256-ByeJ9fVXEZi9LYVvGsS7yYDuzOHQLn0Kz4luI4fj7o8=";
+          sha256 = "sha256-+c1+0g5Q4jTW8fJjSy43LtBz3DEHA4H5db220ai90ck=";
         };
 
         unpackPhase = ''
@@ -193,11 +193,11 @@
       # update-source: github-release modem-dev/hunk (asset: hunkdiff-darwin-arm64.tar.gz)
       hunk-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "hunk";
-        version = "0.16.0";
+        version = "0.17.0";
 
         src = pkgs.fetchurl {
           url = "https://github.com/modem-dev/hunk/releases/download/v${version}/hunkdiff-darwin-arm64.tar.gz";
-          sha256 = "15myj82fyibhbd4pfr5khk1i0y3ms8pcp54xx8fwsr6zrf5ynhqi";
+          sha256 = "0gk9h9x2y9lx7yh6qjj3vfpvljssgsk9rd45b61qrdsik9k220kh";
         };
 
         unpackPhase = ''
@@ -215,6 +215,31 @@
         meta = with lib; {
           description = "Review-first terminal diff viewer for agentic coders";
           homepage = "https://github.com/modem-dev/hunk";
+          platforms = platforms.darwin;
+        };
+      };
+
+      # update-source: github-release ogulcancelik/herdr (asset: herdr-macos-aarch64)
+      herdr-pkg = pkgs.stdenv.mkDerivation rec {
+        pname = "herdr";
+        version = "0.7.3";
+
+        src = pkgs.fetchurl {
+          url = "https://github.com/ogulcancelik/herdr/releases/download/v${version}/herdr-macos-aarch64";
+          sha256 = "0wq7ja5ba7ij65llq7pyhn1zl68hc2ny28f8nbqw2kh05lwla4xk";
+        };
+
+        dontUnpack = true;
+
+        installPhase = ''
+          mkdir -p $out/bin
+          cp $src $out/bin/herdr
+          chmod +x $out/bin/herdr
+        '';
+
+        meta = with lib; {
+          description = "Agent multiplexer that lives in your terminal";
+          homepage = "https://github.com/motionharvest/herdr";
           platforms = platforms.darwin;
         };
       };
@@ -307,7 +332,7 @@
   ];
   home = {
     stateVersion = "25.05";
-      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg shortcut-cli-pkg hunk-pkg];
+      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg shortcut-cli-pkg hunk-pkg herdr-pkg];
     sessionVariables = {
       PAGER = "less";
       EDITOR = "nvim";
