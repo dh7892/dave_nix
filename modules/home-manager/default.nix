@@ -378,6 +378,11 @@
     file.".config/dave_nix/repo-path".text = private.repoPath + "\n";
   };
   programs = {
+    direnv = {
+      enable = true;
+      enableZshIntegration = true;
+      nix-direnv.enable = true;
+    };
     atuin = {
       enable = true;
       enableZshIntegration = true;
