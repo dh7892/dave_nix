@@ -30,11 +30,11 @@
       # update-source: github-release anomalyco/opencode (asset: opencode-darwin-arm64.zip)
       opencode-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "opencode";
-        version = "1.17.20";
+        version = "1.18.4";
 
         src = pkgs.fetchurl {
           url = "https://github.com/anomalyco/opencode/releases/download/v${version}/opencode-darwin-arm64.zip";
-          sha256 = "12r1q16q142h28rr49vxcjvxirni03nnyibi3k3f04m3nx5i2hnw";
+          sha256 = "1rnl4mcndmjjdqbpdfh79wwkdrzwqsxxr9px5mqkqcibccdqiyq4";
         };
 
         nativeBuildInputs = [ pkgs.unzip ];
@@ -59,11 +59,11 @@
       # update-source: github-release earendil-works/pi (asset: pi-darwin-arm64.tar.gz)
       pi-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "pi-coding-agent";
-        version = "0.80.6";
+        version = "0.82.0";
 
         src = pkgs.fetchurl {
           url = "https://github.com/earendil-works/pi/releases/download/v${version}/pi-darwin-arm64.tar.gz";
-          sha256 = "sha256-+c1+0g5Q4jTW8fJjSy43LtBz3DEHA4H5db220ai90ck=";
+          sha256 = "sha256-YgXevQBx/1bXZeDulB8If5oY0fbC996he9yPl/88+cE=";
         };
 
         unpackPhase = ''
@@ -193,11 +193,11 @@
       # update-source: github-release modem-dev/hunk (asset: hunkdiff-darwin-arm64.tar.gz)
       hunk-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "hunk";
-        version = "0.17.0";
+        version = "0.17.4";
 
         src = pkgs.fetchurl {
           url = "https://github.com/modem-dev/hunk/releases/download/v${version}/hunkdiff-darwin-arm64.tar.gz";
-          sha256 = "0gk9h9x2y9lx7yh6qjj3vfpvljssgsk9rd45b61qrdsik9k220kh";
+          sha256 = "15vb5xi4h3hfrsn3vphs5y90xk506y8j2zsq3fr4fr61w91k656v";
         };
 
         unpackPhase = ''
@@ -222,11 +222,11 @@
       # update-source: github-release ogulcancelik/herdr (asset: herdr-macos-aarch64)
       herdr-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "herdr";
-        version = "0.7.3";
+        version = "0.7.5";
 
         src = pkgs.fetchurl {
           url = "https://github.com/ogulcancelik/herdr/releases/download/v${version}/herdr-macos-aarch64";
-          sha256 = "0wq7ja5ba7ij65llq7pyhn1zl68hc2ny28f8nbqw2kh05lwla4xk";
+          sha256 = "1mmhyn7mw0dq4x1b9bjv75jf5r2xcrigkslj7fa5a981n130ad9p";
         };
 
         dontUnpack = true;
@@ -240,6 +240,34 @@
         meta = with lib; {
           description = "Agent multiplexer that lives in your terminal";
           homepage = "https://github.com/motionharvest/herdr";
+          platforms = platforms.darwin;
+        };
+      };
+
+      # update-source: github-release agavra/tuicr (asset: tuicr-${version}-aarch64-apple-darwin.tar.gz)
+      tuicr-pkg = pkgs.stdenv.mkDerivation rec {
+        pname = "tuicr";
+        version = "0.19.1";
+
+        src = pkgs.fetchurl {
+          url = "https://github.com/agavra/tuicr/releases/download/v${version}/tuicr-${version}-aarch64-apple-darwin.tar.gz";
+          sha256 = "sha256-+Jpmgt77m4EITuid3mveZLf+bouQeIp6NJDS1srL8tQ=";
+        };
+
+        sourceRoot = ".";
+
+        unpackPhase = ''
+          tar -xzf $src
+        '';
+
+        installPhase = ''
+          mkdir -p $out/bin
+          install -m 755 tuicr $out/bin/tuicr
+        '';
+
+        meta = with lib; {
+          description = "Review AI-generated diffs like a GitHub pull request, right from your terminal";
+          homepage = "https://github.com/agavra/tuicr";
           platforms = platforms.darwin;
         };
       };
@@ -332,7 +360,7 @@
   ];
   home = {
     stateVersion = "25.05";
-      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg shortcut-cli-pkg hunk-pkg herdr-pkg];
+      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg shortcut-cli-pkg hunk-pkg herdr-pkg tuicr-pkg];
     sessionVariables = {
       PAGER = "less";
       EDITOR = "nvim";
