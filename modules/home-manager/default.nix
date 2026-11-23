@@ -30,11 +30,11 @@
       # update-source: github-release anomalyco/opencode (asset: opencode-darwin-arm64.zip)
       opencode-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "opencode";
-        version = "1.18.4";
+        version = "1.18.29";
 
         src = pkgs.fetchurl {
           url = "https://github.com/anomalyco/opencode/releases/download/v${version}/opencode-darwin-arm64.zip";
-          sha256 = "1rnl4mcndmjjdqbpdfh79wwkdrzwqsxxr9px5mqkqcibccdqiyq4";
+          sha256 = "0ip9k1vqymgya814p1g8brgp5cm6n4zz5mcdw61lln0c6rzlyxpy";
         };
 
         nativeBuildInputs = [ pkgs.unzip ];
@@ -59,11 +59,11 @@
       # update-source: github-release earendil-works/pi (asset: pi-darwin-arm64.tar.gz)
       pi-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "pi-coding-agent";
-        version = "0.82.0";
+        version = "1.4.0";
 
         src = pkgs.fetchurl {
           url = "https://github.com/earendil-works/pi/releases/download/v${version}/pi-darwin-arm64.tar.gz";
-          sha256 = "sha256-YgXevQBx/1bXZeDulB8If5oY0fbC996he9yPl/88+cE=";
+          sha256 = "sha256-edmXnXaipa23wo4n6bRGKZKMzQ3J+7aucheGC9Xovl0=";
         };
 
         unpackPhase = ''
@@ -86,17 +86,17 @@
         };
     };
 
-      # update-source: github-release steipete/mcporter (asset: mcporter-macos-arm64-v${version}.tar.gz)
+      # update-source: github-release steipete/mcporter (asset: mcporter_${version}_darwin_arm64.tar.gz)
       # The release ships a single Mach-O arm64 binary inside the tarball.
       # Used by the Pi `mcp` extension (modules/home-manager/dotfiles/pi/extensions/mcp.ts)
       # as a one-shot CLI bridge to MCP servers — keeps Pi's system prompt small.
       mcporter-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "mcporter";
-        version = "0.12.3";
+        version = "0.13.10";
 
         src = pkgs.fetchurl {
-          url = "https://github.com/steipete/mcporter/releases/download/v${version}/mcporter-macos-arm64-v${version}.tar.gz";
-          sha256 = "0y2b32hq1mv54khv4qvf62242kwgcyc2bk8bf05fybky7gg6p2dv";
+          url = "https://github.com/steipete/mcporter/releases/download/v${version}/mcporter_${version}_darwin_arm64.tar.gz";
+          sha256 = "18jmas6c49zjbh5ig24ia82j12zi347px1mdqakrx0w7yzmzi43f";
         };
 
         dontUnpack = true;
@@ -190,14 +190,46 @@
         };
       };
 
+      # update-source: npm ntn
+      ntn-pkg = pkgs.stdenv.mkDerivation rec {
+        pname = "ntn";
+        version = "0.23.2";
+
+        src = pkgs.fetchurl {
+          url = "https://registry.npmjs.org/ntn/-/ntn-${version}.tgz";
+          sha256 = "06ynq5kyqsc7l5h1iglfg06g8mlnbyngddjy37h3df2ngwwsc1wh";
+        };
+
+        sourceRoot = ".";
+
+        unpackPhase = ''
+          mkdir -p source
+          tar -xzf $src --strip-components=1 -C source
+          cp -r source/. .
+        '';
+
+        installPhase = ''
+          mkdir -p $out/bin
+          cp dist/ntn-darwin-arm64/ntn $out/bin/ntn
+          chmod +x $out/bin/ntn
+        '';
+
+        meta = with lib; {
+          description = "Notion CLI";
+          homepage = "https://github.com/max/ntn";
+          license = licenses.mit;
+          platforms = [ "aarch64-darwin" ];
+        };
+      };
+
       # update-source: github-release modem-dev/hunk (asset: hunkdiff-darwin-arm64.tar.gz)
       hunk-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "hunk";
-        version = "0.17.4";
+        version = "0.21.1";
 
         src = pkgs.fetchurl {
           url = "https://github.com/modem-dev/hunk/releases/download/v${version}/hunkdiff-darwin-arm64.tar.gz";
-          sha256 = "15vb5xi4h3hfrsn3vphs5y90xk506y8j2zsq3fr4fr61w91k656v";
+          sha256 = "1fh133f8saaa5sx5pk1mln9mkh7dhvbj1np7dg55i0p6ycgqi3f7";
         };
 
         unpackPhase = ''
@@ -222,11 +254,11 @@
       # update-source: github-release ogulcancelik/herdr (asset: herdr-macos-aarch64)
       herdr-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "herdr";
-        version = "0.7.5";
+        version = "0.9.0";
 
         src = pkgs.fetchurl {
           url = "https://github.com/ogulcancelik/herdr/releases/download/v${version}/herdr-macos-aarch64";
-          sha256 = "1mmhyn7mw0dq4x1b9bjv75jf5r2xcrigkslj7fa5a981n130ad9p";
+          sha256 = "05zg386gfqrl3x112rzjvla9xqmqlq19z9l9qxcq0qkjk3q3vd9j";
         };
 
         dontUnpack = true;
@@ -247,11 +279,11 @@
       # update-source: github-release agavra/tuicr (asset: tuicr-${version}-aarch64-apple-darwin.tar.gz)
       tuicr-pkg = pkgs.stdenv.mkDerivation rec {
         pname = "tuicr";
-        version = "0.19.1";
+        version = "0.25.0";
 
         src = pkgs.fetchurl {
           url = "https://github.com/agavra/tuicr/releases/download/v${version}/tuicr-${version}-aarch64-apple-darwin.tar.gz";
-          sha256 = "sha256-+Jpmgt77m4EITuid3mveZLf+bouQeIp6NJDS1srL8tQ=";
+          sha256 = "sha256-OnTOJC4ej3C/v5Dbiq9p2q8CSA5JJfgBOvEcVKBtmwc=";
         };
 
         sourceRoot = ".";
@@ -272,9 +304,65 @@
         };
       };
 
+      # update-source: pypi hl2-cli
+      hl2-cli-pkg = pkgs.rustPlatform.buildRustPackage rec {
+        pname = "hl2-cli";
+        version = "1.0.0";
+
+        src = pkgs.fetchurl {
+          url = "https://crates.io/api/v1/crates/${pname}/${version}/download";
+          sha256 = "07bf3s8rx8kqnil0pbrfmr6a6m5c4w10y9qa4diblqqjbw1ry5j9";
+          name = "${pname}-${version}.tar.gz";
+        };
+
+        sourceRoot = "${pname}-${version}";
+
+        cargoLock = {
+          lockFile = ./hl2-cli-Cargo.lock;
+        };
+
+        postPatch = ''
+          ln -sf ${./hl2-cli-Cargo.lock} Cargo.lock
+        '';
+
+        meta = with lib; {
+          description = "A CLI tool for colourising / highlighting stdin with regex";
+          homepage = "https://crates.io/crates/hl2-cli";
+          platforms = platforms.darwin;
+        };
+      };
+
+      # update-source: github-release kenn-io/agentsview (asset: agentsview_${version}_darwin_arm64.tar.gz)
+      agentsview-pkg = pkgs.stdenv.mkDerivation rec {
+        pname = "agentsview";
+        version = "0.46.1";
+
+        src = pkgs.fetchurl {
+          url = "https://github.com/kenn-io/agentsview/releases/download/v${version}/agentsview_${version}_darwin_arm64.tar.gz";
+          sha256 = "sha256-g82Ycqz1v1nnfBSVBEMeMX7tdFNxaaJ/SNcy22+UFBU=";
+        };
+
+        dontUnpack = true;
+
+        installPhase = ''
+          mkdir -p $out/bin
+          tar -xzf $src -C $out/bin
+          chmod +x $out/bin/agentsview
+        '';
+
+        meta = with lib; {
+          description = "Local-first session analytics and token tracking for coding agents";
+          homepage = "https://github.com/kenn-io/agentsview";
+          platforms = platforms.darwin;
+        };
+      };
+
       # ============================================================
       # WRAPPED PACKAGES — END
       # ============================================================
+
+      # Python with boto3 for the Bedrock OpenAI proxy
+      pythonWithBoto3 = pkgs.python3.withPackages (ps: [ ps.boto3 ]);
 
       # pi-fanout — fan out task .md files to parallel `pi` sessions,
       # each in its own git worktree and Zellij tab. See
@@ -282,7 +370,7 @@
       # NOT a danix-* helper: it's repo-agnostic and might travel.
       pi-fanout = pkgs.writeShellApplication {
         name = "pi-fanout";
-        runtimeInputs = with pkgs; [ git gum zellij coreutils gnused gnugrep findutils pi-pkg ];
+        runtimeInputs = with pkgs; [ git gum coreutils gnused gnugrep findutils pi-pkg ];
         text = builtins.readFile ./dotfiles/pi-fanout.sh;
       };
 
@@ -294,7 +382,6 @@
         runtimeInputs = with pkgs; [ openvpn coreutils gnugrep gnused ];
         text = builtins.readFile ./dotfiles/xvpn.sh;
       };
-
 
       tmuxConfig = builtins.readFile ./dotfiles/tmux.conf;
       myDavim = davim.packages.${mySystem}.default;
@@ -319,7 +406,6 @@
         # modules/darwin/default.nix.
         awscli2
         bacon
-        zellij
         curl
         dbeaver-bin
         difftastic
@@ -338,10 +424,12 @@
         lldb_18
         nushell
         # raycast — see note above; now a homebrew cask.
+        pv
         ripgrep
         ast-grep
         rmc
         spotify
+        taskwarrior3
         typst
         yazi
         # Document tools
@@ -370,10 +458,14 @@
   ];
   home = {
     stateVersion = "25.05";
-      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg shortcut-cli-pkg hunk-pkg herdr-pkg tuicr-pkg];
+      packages = myPackages ++ [myDavim opencode-pkg obsidiblePkg pi-pkg mcporter-pkg shortcut-cli-pkg ntn-pkg hunk-pkg herdr-pkg tuicr-pkg hl2-cli-pkg agentsview-pkg];
     sessionVariables = {
       PAGER = "less";
       EDITOR = "nvim";
+      # AgentsView: disable telemetry, skip update checks (Nix manages the binary)
+      AGENTSVIEW_TELEMETRY_ENABLED = "0";
+      DO_NOT_TRACK = "1";
+      AGENTSVIEW_SKIP_UPDATE_CHECK = "1";
       # Location of the Obsidian vault. Exported so agentic helpers
       # (Pi, danix-add, etc.) can find the vault without hard-coding
       # a path. Update here if the vault ever moves.
@@ -392,14 +484,7 @@
     # stable path under $HOME so the Pi extension can find it without
     # hard-coding a /nix/store path.
     file.".local/share/whisper-models/ggml-base.en.bin".source = whisperModel;
-    # zellij.kdl is templated: `@HOME@` is replaced with the user's home dir
-    # because zellij's `Run` action doesn't expand ~ or $HOME at runtime.
-    file.".config/zellij/config.kdl".text =
-      builtins.replaceStrings
-        [ "@HOME@" ]
-        [ config.home.homeDirectory ]
-        (builtins.readFile ./dotfiles/zellij.kdl);
-    file.".config/zellij/cheatsheet.txt".source = ./dotfiles/zellij-cheatsheet.txt;
+
     file.".config/karabiner/karabiner.json" = {
       source = ./dotfiles/karabiner/karabiner.json;
       force = true;
@@ -414,6 +499,90 @@
     # (e.g. `_nixupdate_wrapped_run` in zshrc) that need to cd into
     # the repo without hardcoding the path.
     file.".config/dave_nix/repo-path".text = private.repoPath + "\n";
+
+    # AgentsView launchd agent — keeps the daemon running for session
+    # sync and the web UI. The daemon self-manages idle shutdown;
+    # KeepAlive just ensures it restarts if it exits unexpectedly.
+    file."Library/LaunchAgents/io.agentsview.daemon.plist".text = ''
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>Label</key>
+        <string>io.agentsview.daemon</string>
+        <key>ProgramArguments</key>
+        <array>
+          <string>${agentsview-pkg}/bin/agentsview</string>
+          <string>serve</string>
+          <string>--no-browser</string>
+          <string>--port</string>
+          <string>18080</string>
+        </array>
+        <key>EnvironmentVariables</key>
+        <dict>
+          <key>AGENTSVIEW_TELEMETRY_ENABLED</key>
+          <string>0</string>
+          <key>DO_NOT_TRACK</key>
+          <string>1</string>
+          <key>AGENTSVIEW_SKIP_UPDATE_CHECK</key>
+          <string>1</string>
+          <key>HOME</key>
+          <string>/Users/${private.username}</string>
+        </dict>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>KeepAlive</key>
+        <dict>
+          <key>SuccessfulExit</key>
+          <false/>
+        </dict>
+        <key>StandardOutPath</key>
+        <string>/Users/${private.username}/.agentsview/launchd-stdout.log</string>
+        <key>StandardErrorPath</key>
+        <string>/Users/${private.username}/.agentsview/launchd-stderr.log</string>
+      </dict>
+      </plist>
+    '';
+
+    # Bedrock OpenAI proxy — translates OpenAI /chat/completions
+    # requests to Bedrock Converse API. Used by agentsview insights.
+    file."Library/LaunchAgents/io.bedrock-openai-proxy.plist".text = ''
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>Label</key>
+        <string>io.bedrock-openai-proxy</string>
+        <key>ProgramArguments</key>
+        <array>
+          <string>${pythonWithBoto3}/bin/python3</string>
+          <string>${./dotfiles/bedrock-openai-proxy.py}</string>
+        </array>
+        <key>EnvironmentVariables</key>
+        <dict>
+          <key>HOME</key>
+          <string>/Users/${private.username}</string>
+          <key>BEDROCK_PROXY_REGION</key>
+          <string>eu-west-1</string>
+          <key>BEDROCK_PROXY_MODEL</key>
+          <string>eu.anthropic.claude-sonnet-4-6</string>
+          <key>BEDROCK_PROXY_PORT</key>
+          <string>18081</string>
+        </dict>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>KeepAlive</key>
+        <dict>
+          <key>SuccessfulExit</key>
+          <false/>
+        </dict>
+        <key>StandardOutPath</key>
+        <string>/Users/${private.username}/.agentsview/bedrock-proxy-stdout.log</string>
+        <key>StandardErrorPath</key>
+        <string>/Users/${private.username}/.agentsview/bedrock-proxy-stderr.log</string>
+      </dict>
+      </plist>
+    '';
   };
   programs = {
     direnv = {
@@ -506,6 +675,8 @@
         opencode = "opencode";
         pi = "pi";
         pi-fanout = "pi-fanout";
+        agentsview-ui = "open http://127.0.0.1:18080";
+        agentsview-restart = "launchctl unload ~/Library/LaunchAgents/io.agentsview.daemon.plist 2>/dev/null; sleep 1; launchctl load ~/Library/LaunchAgents/io.agentsview.daemon.plist";
         caps-off = "hidutil property --matching keyboard --set '{\"HIDCapsLockState\":0}'";
       };
       defaultKeymap = "viins";
@@ -524,6 +695,10 @@
 
     kitty = {
       enable = true;
+      # Use the Homebrew-installed Kitty (declared in darwin/default.nix)
+      # so that macOS Launch Services, Spotlight, and AeroSpace can see
+      # it. The Nix store path is invisible to those after Mosyle MDM.
+      package = pkgs.emptyDirectory;
       font.name = "MesloLGS Nerd Font Mono";
       font.size = 12;
       settings = {
@@ -531,4 +706,33 @@
       };
     };
   };
+
+  # AgentsView config: merge [insights] into config.toml without
+  # clobbering auto-generated keys (auth_token, cursor_secret, etc.).
+  # TOML doesn't have a jq-like merge tool, so we check-and-append.
+  home.activation.agentsviewInsights =
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      AV_DIR="$HOME/.agentsview"
+      AV_CONFIG="$AV_DIR/config.toml"
+
+      $DRY_RUN_CMD mkdir -p "$AV_DIR"
+
+      # Ensure config file exists
+      if [ ! -f "$AV_CONFIG" ]; then
+        $DRY_RUN_CMD touch "$AV_CONFIG"
+      fi
+
+      # Add or update [insights] section
+      if grep -q '^\[insights\]' "$AV_CONFIG" 2>/dev/null; then
+        # Remove existing [insights] section (up to next section or EOF)
+        $DRY_RUN_CMD ${pkgs.gnused}/bin/sed -i '/^\[insights\]/,/^\[/{/^\[insights\]/d;/^\[/!d}' "$AV_CONFIG"
+      fi
+
+      $DRY_RUN_CMD cat >> "$AV_CONFIG" << 'INSIGHTS'
+
+[insights]
+endpoint = "http://127.0.0.1:18081/v1"
+model = "eu.anthropic.claude-sonnet-4-6"
+INSIGHTS
+    '';
 }
