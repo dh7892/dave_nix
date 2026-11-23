@@ -64,7 +64,20 @@ let
   # MCP client config schema). Default empty: see TASK-013
   # (context7) and TASK-014 (Chrome) for follow-ups that populate it.
   # ----------------------------------------------------------------
-  mcpServers = { };
+  # The Nix-wrapped `playwright-mcp` binary (from the xelix nix
+  # shell) hardcodes PLAYWRIGHT_BROWSERS_PATH to a read-only Nix
+  # store path, so the browser download fails at runtime.  Work
+  # around this by resolving the unwrapped binary from the wrapper
+  # symlink and invoking it directly with a writable browsers path.
+  mcpServers = {
+    playwright = {
+      command = "bash";
+      args = [
+        "-c"
+        ''export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/playwright-browsers"; wrapper=$(command -v playwright-mcp) && unwrapped=$(dirname "$wrapper")/.playwright-mcp-wrapped; exec "$unwrapped" --headless --caps vision''
+      ];
+    };
+  };
 
   mcpConfigJson = builtins.toJSON { mcpServers = mcpServers; };
   mcpConfigPath = ".config/mcporter/mcporter.json";
