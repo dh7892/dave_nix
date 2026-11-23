@@ -26,9 +26,9 @@ authoritative layout. Quick map for common questions:
   and the `programs.tmux` block in `modules/home-manager/default.nix`.
 - **Window manager (aerospace) keybindings** →
   `modules/home-manager/dotfiles/aerospace.toml`.
-- **Zellij keybindings / layouts** →
-  `modules/home-manager/dotfiles/zellij.kdl` (and the cheatsheet
-  alongside it).
+- **Herdr (terminal multiplexer)** → herdr-pkg in
+  `modules/home-manager/default.nix` (wrapped package); herdr plugins
+  in `modules/home-manager/dotfiles/herdr-plugins/`.
 - **Karabiner remaps** →
   `modules/home-manager/dotfiles/karabiner/`.
 - **Neovim (plugins, keymaps, LSP, etc.)** → `davim/` subtree.

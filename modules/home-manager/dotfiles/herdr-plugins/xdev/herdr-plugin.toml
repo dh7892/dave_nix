@@ -1,0 +1,58 @@
+id = "xdev"
+name = "xdev"
+version = "0.1.0"
+min_herdr_version = "0.7.5"
+platforms = ["macos"]
+
+# ─── Actions ───────────────────────────────────────────────────────────────
+# Actions with contexts = ["workspace"] appear in the workspace right-click menu.
+# Actions with contexts = ["global"] appear in the command palette regardless of focus.
+
+[[actions]]
+id = "select"
+title = "xdev: Select workspace (port forwarding)"
+description = "Forward localhost:8000→Django, localhost:3000→Frontend for this workspace"
+command = ["bash", "scripts/select.sh"]
+contexts = ["workspace"]
+
+[[actions]]
+id = "start"
+title = "xdev: Start services"
+description = "Start infrastructure services (postgres, redis, rabbitmq, opensearch)"
+command = ["bash", "scripts/start.sh"]
+contexts = ["workspace"]
+
+[[actions]]
+id = "stop"
+title = "xdev: Stop services"
+description = "Stop infrastructure services"
+command = ["bash", "scripts/stop.sh"]
+contexts = ["workspace"]
+
+[[actions]]
+id = "rm"
+title = "xdev: Remove workspace"
+description = "Stop services and remove this xdev workspace"
+command = ["bash", "scripts/rm.sh"]
+contexts = ["workspace"]
+
+[[actions]]
+id = "new"
+title = "xdev: New workspace"
+description = "Create a new xdev workspace and open it in herdr"
+command = ["bash", "scripts/new.sh"]
+contexts = ["global"]
+
+[[actions]]
+id = "restore"
+title = "xdev: Restore workspaces in herdr"
+description = "Re-create herdr workspaces for existing xdev workspaces that aren't open"
+command = ["bash", "scripts/restore.sh"]
+contexts = ["global"]
+
+[[actions]]
+id = "list"
+title = "xdev: List workspaces"
+description = "Show all xdev workspaces with status"
+command = ["bash", "scripts/list.sh"]
+contexts = ["global"]

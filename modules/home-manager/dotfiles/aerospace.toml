@@ -75,6 +75,10 @@ ctrl-alt-cmd-shift-7 = 'move-node-to-workspace 7'
 ctrl-alt-cmd-shift-8 = 'move-node-to-workspace 8'
 ctrl-alt-cmd-shift-9 = 'move-node-to-workspace 9'
 
+# Cycle workspaces (arrow keys) — also used by BTT trackpad gestures
+ctrl-alt-cmd-right = 'workspace next --wrap-around'
+ctrl-alt-cmd-left = 'workspace prev --wrap-around'
+
 # Workspace back-and-forth / move to next monitor (shift variant)
 ctrl-alt-cmd-tab = 'workspace-back-and-forth'
 ctrl-alt-cmd-shift-tab = 'move-workspace-to-monitor --wrap-around next'

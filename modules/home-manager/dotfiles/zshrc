@@ -1,4 +1,16 @@
 
+# ─── Xelix tooling (xdev, xauth, etc.) ─────────────────────────────────────
+# Source xdev.sh directly so the orchestrator is available in every shell,
+# not only inside a direnv-activated workspace.  We also pull in xauth and
+# the other helpers from shell.zsh.  Stdout is suppressed to hide the
+# welcome banner that shell.zsh prints.
+_xelix_nix_dir="$HOME/Documents/code/xelix/nix"
+if [[ -f "$_xelix_nix_dir/shell.zsh" ]]; then
+  export XELIX_FLAKE_DIR="$_xelix_nix_dir"
+  source "$_xelix_nix_dir/shell.zsh" > /dev/null
+fi
+unset _xelix_nix_dir
+
 # Yazi shell wrapper -- cd to yazi's cwd on exit
 function yy() {
 	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
@@ -9,10 +21,10 @@ function yy() {
 	rm -f -- "$tmp"
 }
 
-# Auto-attach to a terminal multiplexer ONLY inside kitty.
+# Auto-launch herdr inside kitty.
 #
 # Deliberately opt-in rather than opt-out: Terminal.app, iTerm, etc. stay
-# as a vanilla zsh so we always have a rescue shell when zellij or its
+# as a vanilla zsh so we always have a rescue shell when herdr or its
 # config is broken.
 #
 # Guards (all required):
@@ -22,31 +34,13 @@ function yy() {
 #   none of the multiplexer env vars set (prevents nesting)
 # The interactive/tty pair is load-bearing: at boot some launchd-spawned
 # process sources this zshrc in a non-tty context (TERM unset). Without
-# those guards a poisoned tty-less `default` zellij session was created
-# ~30s after boot, and every terminal opened later attached to it and
-# saw gibberish input.
+# those guards a session could be created in a non-tty context and cause
+# problems.
 if [[ -o interactive ]] && [[ -t 1 ]] && \
    [[ -n "$KITTY_WINDOW_ID" ]] && \
-   [[ -z "$TMUX" && -z "$ZELLIJ" && -z "$VSCODE_PID" && -z "$CMUX_WORKSPACE_ID" && -z "$HERDR" && -z "$HERDR_SESSION" ]]; then
-  # Prompt to choose a multiplexer. Default to zellij if no input within 5s.
-  printf '\e[1;36mMultiplexer:\e[0m [z]ellij  [h]erdr  [p]lain shell (default: z, 5s timeout): '
-  read -r -t 5 -k 1 _mux_choice 2>/dev/null
-  echo  # newline after single-char read
-  case "${_mux_choice:-z}" in
-    z|Z)
-      zellij attach default || zellij -s default
-      ;;
-    h|H)
-      # HERDR env var prevents nested startup (herdr sets it internally,
-      # but we also set it here as a belt-and-suspenders guard).
-      export HERDR=1
-      herdr
-      ;;
-    p|P|*)
-      # plain shell — do nothing
-      ;;
-  esac
-  unset _mux_choice
+   [[ -z "$TMUX" && -z "$VSCODE_PID" && -z "$CMUX_WORKSPACE_ID" && -z "$HERDR" && -z "$HERDR_SESSION" ]]; then
+  export HERDR=1
+  herdr
 fi
 
 # Source local settings if present (personal aliases, env vars, etc.).
@@ -114,19 +108,13 @@ danix-up() {
 }
 
 # Agentic update of manually-wrapped (non-flake) packages. Edits files
-# only — does NOT rebuild. If invoked inside zellij, opens a floating
-# pane; otherwise runs inline.
+# only — does NOT rebuild.
 danix-update() {
-  if [ -n "$ZELLIJ" ]; then
-    zellij run --floating --name nix-update -- zsh -ic _nixupdate_wrapped_run
-  else
-    _nixupdate_wrapped_run
-  fi
+  _nixupdate_wrapped_run
 }
 
 # Worker for `danix-update` (kept under its old name to keep the diff small).
-# Kept as a function so it's available in non-interactive subshells too
-# (e.g. when zellij spawns a pane via `zsh -ic ...`).
+# Kept as a function so it's available in non-interactive subshells too.
 _nixupdate_wrapped_run() {
   local repo_path
   repo_path="$(cat ~/.config/dave_nix/repo-path 2>/dev/null)"
@@ -139,36 +127,19 @@ _nixupdate_wrapped_run() {
 #
 # Each helper does its pre-flight checks (repo-path present, working tree
 # clean where applicable) and prompts the user for a request *in the
-# current shell*, then launches pi directly — either inline or, when
-# inside zellij, in a fresh floating pane.
-#
-# We deliberately do NOT wrap the launch in `zsh -ic "_danix_<name>_run"`
-# inside the floating pane. An interactive zsh in the new pane races Pi's
-# Kitty-keyboard-protocol negotiation (Pi sends `\e[?u` and waits ~150ms
-# for a reply); when zsh has already done its terminal setup and a
-# `read`-prompt has consumed bytes, that reply gets eaten and Pi falls
-# back to a mode where Shift+Enter is indistinguishable from Enter — i.e.
-# Shift+Enter submits the prompt instead of inserting a newline. Running
-# pi as the floating pane's command directly avoids the race (TASK-0150).
+# current shell*, then launches pi directly.
 # ---------------------------------------------------------------------------
 
 # Internal: actually launch Pi. Args:
-#   $1 = pane name (e.g. danix-add) — only used when ZELLIJ is set
+#   $1 = pane name (unused, kept for call-site compat)
 #   $2 = repo path  (cwd for the Pi session)
 #   $3 = absolute path to the system-prompt MD file
 #   $4 = optional initial user message; empty string means "drop into TUI"
 _danix_launch_pi() {
   local name="$1" repo_path="$2" prompt="$3" request="$4"
-  if [ -n "$ZELLIJ" ]; then
-    zellij run --floating --name "$name" --cwd "$repo_path" -- \
-      pi --thinking medium \
-         --append-system-prompt "$prompt" \
-         ${request:+"$request"}
-  else
-    pi --thinking medium \
-       --append-system-prompt "$prompt" \
-       ${request:+"$request"}
-  fi
+  pi --thinking medium \
+     --append-system-prompt "$prompt" \
+     ${request:+"$request"}
 }
 
 # Internal: refuse if the repo working tree is dirty. Keeps the agent's
