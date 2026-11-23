@@ -286,6 +286,16 @@
         text = builtins.readFile ./dotfiles/pi-fanout.sh;
       };
 
+      # xvpn — manage multiple concurrent OpenVPN tunnels.
+      # Wraps `sudo openvpn` with start/stop/status/ensure commands.
+      # Used by Pi skills (e.g. metabase) to auto-connect VPNs.
+      xvpn = pkgs.writeShellApplication {
+        name = "xvpn";
+        runtimeInputs = with pkgs; [ openvpn coreutils gnugrep gnused ];
+        text = builtins.readFile ./dotfiles/xvpn.sh;
+      };
+
+
       tmuxConfig = builtins.readFile ./dotfiles/tmux.conf;
       myDavim = davim.packages.${mySystem}.default;
       claudeCodePkg = claude-code.packages.${mySystem}.default;
@@ -300,7 +310,7 @@
         "rust-analyzer"
       ];
 
-      myPackages = [ pi-fanout ] ++ (with pkgs; [
+      myPackages = [ pi-fanout xvpn ] ++ (with pkgs; [
         # General tools
         # NOTE: aerospace and raycast used to live here, but on macOS
         # nix-managed .app bundles don't get registered with Launch
