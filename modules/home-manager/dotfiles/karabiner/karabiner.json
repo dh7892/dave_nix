@@ -11,7 +11,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Caps Lock: hold = Meh (Cmd+Ctrl+Alt), tap = Ctrl+B",
+                        "description": "Caps Lock: hold = Meh (Cmd+Ctrl+Alt), tap = Ctrl+Alt+B",
                         "manipulators": [
                             {
                                 "type": "basic",
@@ -30,7 +30,7 @@
                                 "to_if_alone": [
                                     {
                                         "key_code": "b",
-                                        "modifiers": ["left_control"]
+                                        "modifiers": ["left_control", "left_option"]
                                     }
                                 ]
                             }

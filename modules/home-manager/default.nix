@@ -485,10 +485,8 @@
     # hard-coding a /nix/store path.
     file.".local/share/whisper-models/ggml-base.en.bin".source = whisperModel;
 
-    file.".config/karabiner/karabiner.json" = {
-      source = ./dotfiles/karabiner/karabiner.json;
-      force = true;
-    };
+    # Karabiner config is managed by home.activation.karabinerConfig
+    # (copies instead of symlinking so karabiner can write in-place).
     file.".aerospace.toml".source = ./dotfiles/aerospace.toml;
     file.".config/dave_nix/nix-update-wrapped-prompt.md".source = ./dotfiles/nix-update-wrapped-prompt.md;
     file.".config/dave_nix/danix-add-prompt.md".source = ./dotfiles/danix-add-prompt.md;
@@ -706,6 +704,30 @@
       };
     };
   };
+
+  # Karabiner-Elements: copy (not symlink) the config file so
+  # karabiner can modify it in-place. Newer versions refuse to work
+  # when the file is a read-only nix-store symlink.
+  home.activation.karabinerConfig =
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      KARA_DIR="$HOME/.config/karabiner"
+      KARA_SRC="${./dotfiles/karabiner/karabiner.json}"
+      KARA_DST="$KARA_DIR/karabiner.json"
+
+      $DRY_RUN_CMD mkdir -p "$KARA_DIR"
+
+      # Remove any stale symlink left by a previous home-manager generation
+      if [ -L "$KARA_DST" ]; then
+        $DRY_RUN_CMD rm "$KARA_DST"
+      fi
+
+      # Only overwrite if the nix-managed source is newer than what's on disk
+      # (karabiner may have written its own changes at runtime).
+      if [ ! -f "$KARA_DST" ] || ! diff -q "$KARA_SRC" "$KARA_DST" >/dev/null 2>&1; then
+        $DRY_RUN_CMD cp "$KARA_SRC" "$KARA_DST"
+        $DRY_RUN_CMD chmod 600 "$KARA_DST"
+      fi
+    '';
 
   # AgentsView config: merge [insights] into config.toml without
   # clobbering auto-generated keys (auth_token, cursor_secret, etc.).
